@@ -1,3 +1,9 @@
+// TODO (future): this config — names, conditions, medication names/doses —
+// is static and public (this repo has no private-hosting path on a free
+// GitHub account). Eventually fetch it from the Apps Script backend at
+// load time instead, so specifics live only in the private script project,
+// not in the public JS bundle. Left static for now until that's built.
+//
 // Field `header` arrays describe the literal sheet header path, e.g.
 // ['Headache', 'AM'] for a grouped column, or ['Other Notes'] for an
 // ungrouped one. These get joined into the exact same "Group|Sub" key
