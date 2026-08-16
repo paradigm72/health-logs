@@ -339,6 +339,12 @@ function renderField(field) {
 
   if (field.type === 'number' && field.presets?.length) {
     row.appendChild(buildQuickButtons(`${field.id}-presets`, field.presets, false, input));
+    // Keep the preset row in sync with manual typing too, not just clicks —
+    // populateForm/resetForm handle the loaded/cleared cases separately
+    // since programmatic value changes don't fire 'input'.
+    input.addEventListener('input', () => {
+      syncQuickButtonsActive(`${field.id}-presets`, input.value);
+    });
   }
 
   return row;
@@ -357,6 +363,7 @@ function resetForm(personKey) {
       const input = document.getElementById(`field-${field.id}`);
       if (input) input.value = '';
       if (field.type === 'buttons') syncQuickButtonsActive(field.id, '');
+      if (field.type === 'number' && field.presets?.length) syncQuickButtonsActive(`${field.id}-presets`, '');
     }
   }
 }
@@ -372,6 +379,7 @@ function populateForm(personKey, data) {
       if (raw === undefined || raw === null || raw === '') continue;
       input.value = raw;
       if (field.type === 'buttons') syncQuickButtonsActive(field.id, raw);
+      if (field.type === 'number' && field.presets?.length) syncQuickButtonsActive(`${field.id}-presets`, raw);
     }
   }
 }

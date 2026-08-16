@@ -1,4 +1,7 @@
-const CACHE_NAME = 'health-log-shell-v1';
+// Bump this on any deploy that changes index.html/style.css/app.js/config.js
+// — it's the only thing that makes the browser notice sw.js changed and
+// re-fetch the shell instead of serving what it already cached.
+const CACHE_NAME = 'health-log-shell-v2';
 const SHELL_PATHS = [
   '',
   'index.html',
