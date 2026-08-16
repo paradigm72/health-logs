@@ -4,73 +4,78 @@
 // the Apps Script backend computes from the sheet's own header rows —
 // see apps-script/Code.gs. If you edit a header in the sheet, update it
 // here too (and confirm against the real sheet before relying on this).
+// Field types:
+//   text / textarea — free text
+//   select           — dropdown from `options`
+//   scale            — dropdown 1..`max` (default 5), for severity/intensity scores
+//   number           — free numeric entry (dosage amounts, hours), `min`/`max`/`step` optional
 const PEOPLE = {
   me: {
-    label: 'Me',
+    label: 'Paul',
     groups: [
       { title: null, fields: [
         { id: 'stressTriggers', header: ['Stress Triggers'], type: 'textarea', label: 'Stress Triggers' },
-        { id: 'despairLevel', header: ['Despair Level'], type: 'scale', label: 'Despair Level' },
-        { id: 'sleepScore', header: ['Sleep Score'], type: 'scale', label: 'Sleep Score' },
+        { id: 'despairLevel', header: ['Despair Level'], type: 'scale', max: 5, label: 'Despair Level' },
+        { id: 'sleepScore', header: ['Sleep Score'], type: 'scale', max: 5, label: 'Sleep Score' },
       ] },
       { title: 'Triggers', fields: [
-        { id: 'triggerCaffeine', header: ['Triggers', 'Caffeine'], type: 'bool', label: 'Caffeine' },
-        { id: 'triggerAlcohol', header: ['Triggers', 'Alcohol'], type: 'bool', label: 'Alcohol' },
-        { id: 'triggerDehydration', header: ['Triggers', 'Dehydration'], type: 'bool', label: 'Dehydration' },
+        { id: 'triggerCaffeine', header: ['Triggers', 'Caffeine'], type: 'scale', max: 10, label: 'Caffeine' },
+        { id: 'triggerAlcohol', header: ['Triggers', 'Alcohol'], type: 'scale', max: 10, label: 'Alcohol' },
+        { id: 'triggerDehydration', header: ['Triggers', 'Dehydration'], type: 'scale', max: 10, label: 'Dehydration' },
         { id: 'triggerOther', header: ['Triggers', 'Other'], type: 'text', label: 'Other' },
       ] },
       { title: 'Medication', fields: [
-        { id: 'medBupropion', header: ['Medication', 'Bupropion'], type: 'bool', label: 'Bupropion' },
-        { id: 'medMirtazapine', header: ['Medication', 'Mirtazapine'], type: 'bool', label: 'Mirtazapine' },
-        { id: 'medPropranolol', header: ['Medication', 'Propranolol'], type: 'bool', label: 'Propranolol' },
+        { id: 'medBupropion', header: ['Medication', 'Bupropion'], type: 'number', label: 'Bupropion (dose)' },
+        { id: 'medMirtazapine', header: ['Medication', 'Mirtazapine'], type: 'number', label: 'Mirtazapine (dose)' },
+        { id: 'medPropranolol', header: ['Medication', 'Propranolol'], type: 'number', label: 'Propranolol (dose)' },
       ] },
       { title: 'Migraine Time', fields: [
-        { id: 'migraineOvernight', header: ['Migraine Time', 'Overnight'], type: 'bool', label: 'Overnight' },
-        { id: 'migraineAM', header: ['Migraine Time', 'AM'], type: 'bool', label: 'AM' },
-        { id: 'migrainePM', header: ['Migraine Time', 'PM'], type: 'bool', label: 'PM' },
+        { id: 'migraineOvernight', header: ['Migraine Time', 'Overnight'], type: 'scale', max: 10, label: 'Overnight' },
+        { id: 'migraineAM', header: ['Migraine Time', 'AM'], type: 'scale', max: 10, label: 'AM' },
+        { id: 'migrainePM', header: ['Migraine Time', 'PM'], type: 'scale', max: 10, label: 'PM' },
       ] },
       { title: 'Medication (rescue)', fields: [
-        { id: 'rescueOvernight', header: ['Medication', 'Overnight'], type: 'bool', label: 'Overnight' },
-        { id: 'rescueAM', header: ['Medication', 'AM'], type: 'bool', label: 'AM' },
-        { id: 'rescuePM', header: ['Medication', 'PM'], type: 'bool', label: 'PM' },
+        { id: 'rescueOvernight', header: ['Medication', 'Overnight'], type: 'number', label: 'Overnight (dose)' },
+        { id: 'rescueAM', header: ['Medication', 'AM'], type: 'number', label: 'AM (dose)' },
+        { id: 'rescuePM', header: ['Medication', 'PM'], type: 'number', label: 'PM (dose)' },
       ] },
       { title: 'Feet Stress/Pain', fields: [
         { id: 'feetActivity', header: ['Feet Stress/Pain', 'Activity'], type: 'text', label: 'Activity' },
-        { id: 'feetL', header: ['Feet Stress/Pain', 'L'], type: 'bool', label: 'L' },
-        { id: 'feetR', header: ['Feet Stress/Pain', 'R'], type: 'bool', label: 'R' },
+        { id: 'feetL', header: ['Feet Stress/Pain', 'L'], type: 'scale', max: 10, label: 'L' },
+        { id: 'feetR', header: ['Feet Stress/Pain', 'R'], type: 'scale', max: 10, label: 'R' },
       ] },
     ],
   },
   daughter: {
-    label: 'Daughter',
+    label: 'Eve',
     groups: [
       { title: null, fields: [
-        { id: 'schoolResults', header: ['School Results'], type: 'text', label: 'School Results' },
+        { id: 'schoolResults', header: ['School Results'], type: 'select', options: ['Attended', 'Partial', 'Missed', 'N/A'], label: 'School Results' },
         { id: 'otherTrials', header: ['Other Trials'], type: 'text', label: 'Other Trials' },
         { id: 'anxietySpikeReason', header: ['Anxiety Spike Reason'], type: 'textarea', label: 'Anxiety Spike Reason' },
-        { id: 'anxiety', header: ['Anxiety'], type: 'scale', label: 'Anxiety' },
-        { id: 'moodHappiness', header: ['Mood/Happiness'], type: 'scale', label: 'Mood/Happiness' },
-        { id: 'priorSleep', header: ['Prior Sleep'], type: 'number', label: 'Prior Sleep (hours)' },
+        { id: 'anxiety', header: ['Anxiety'], type: 'scale', max: 5, label: 'Anxiety' },
+        { id: 'moodHappiness', header: ['Mood/Happiness'], type: 'scale', max: 5, label: 'Mood/Happiness' },
+        { id: 'priorSleep', header: ['Prior Sleep'], type: 'number', min: 0, max: 24, step: 0.5, label: 'Prior Sleep (hours)' },
       ] },
       { title: 'Medication', fields: [
-        { id: 'caffeine', header: ['Medication', 'Caffeine'], type: 'bool', label: 'Caffeine' },
-        { id: 'bupropion', header: ['Medication', 'Bupropion'], type: 'bool', label: 'Bupropion' },
-        { id: 'fluoxetine', header: ['Medication', 'Fluoxetine'], type: 'bool', label: 'Fluoxetine' },
-        { id: 'metformin', header: ['Medication', 'Metformin'], type: 'bool', label: 'Metformin' },
+        { id: 'caffeine', header: ['Medication', 'Caffeine'], type: 'number', label: 'Caffeine (dose)' },
+        { id: 'bupropion', header: ['Medication', 'Bupropion'], type: 'number', label: 'Bupropion (dose)' },
+        { id: 'fluoxetine', header: ['Medication', 'Fluoxetine'], type: 'number', label: 'Fluoxetine (dose)' },
+        { id: 'metformin', header: ['Medication', 'Metformin'], type: 'number', label: 'Metformin (dose)' },
       ] },
       { title: 'Headache', fields: [
-        { id: 'headacheAM', header: ['Headache', 'AM'], type: 'bool', label: 'AM' },
-        { id: 'headacheMidday', header: ['Headache', 'Midday'], type: 'bool', label: 'Midday' },
-        { id: 'headacheLate', header: ['Headache', 'Late'], type: 'bool', label: 'Late' },
+        { id: 'headacheAM', header: ['Headache', 'AM'], type: 'scale', max: 10, label: 'AM' },
+        { id: 'headacheMidday', header: ['Headache', 'Midday'], type: 'scale', max: 10, label: 'Midday' },
+        { id: 'headacheLate', header: ['Headache', 'Late'], type: 'scale', max: 10, label: 'Late' },
       ] },
       { title: 'Stomachache', fields: [
-        { id: 'stomachAM', header: ['Stomachache', 'AM'], type: 'bool', label: 'AM' },
-        { id: 'stomachMidday', header: ['Stomachache', 'Midday'], type: 'bool', label: 'Midday' },
-        { id: 'stomachLate', header: ['Stomachache', 'Late'], type: 'bool', label: 'Late' },
+        { id: 'stomachAM', header: ['Stomachache', 'AM'], type: 'scale', max: 10, label: 'AM' },
+        { id: 'stomachMidday', header: ['Stomachache', 'Midday'], type: 'scale', max: 10, label: 'Midday' },
+        { id: 'stomachLate', header: ['Stomachache', 'Late'], type: 'scale', max: 10, label: 'Late' },
       ] },
       { title: 'Uterine', fields: [
-        { id: 'uterineL', header: ['Uterine', 'L'], type: 'bool', label: 'L' },
-        { id: 'uterineR', header: ['Uterine', 'R'], type: 'bool', label: 'R' },
+        { id: 'uterineL', header: ['Uterine', 'L'], type: 'scale', max: 10, label: 'L' },
+        { id: 'uterineR', header: ['Uterine', 'R'], type: 'scale', max: 10, label: 'R' },
       ] },
       { title: null, fields: [
         { id: 'otherNotes', header: ['Other Notes'], type: 'textarea', label: 'Other Notes' },
@@ -91,6 +96,7 @@ const els = {
   tokenPanel: document.getElementById('tokenPanel'),
   tokenInput: document.getElementById('tokenInput'),
   tokenSaveBtn: document.getElementById('tokenSaveBtn'),
+  dayOfWeek: document.getElementById('dayOfWeek'),
 };
 
 let currentPerson = localStorage.getItem(PERSON_KEY) || 'me';
@@ -120,6 +126,18 @@ function todayStr() {
   const d = new Date();
   const pad = (n) => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+// Parsed as local time (not UTC) so the weekday shown always matches the
+// calendar date selected, regardless of the device's timezone offset.
+function localDateFromStr(dateStr) {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
+
+function updateDayOfWeek() {
+  const d = localDateFromStr(els.dateInput.value);
+  els.dayOfWeek.textContent = d.toLocaleDateString(undefined, { weekday: 'long' });
 }
 
 function renderPersonTabs() {
@@ -174,29 +192,37 @@ function renderField(field) {
   row.appendChild(labelText);
 
   let input;
-  if (field.type === 'bool') {
-    input = document.createElement('input');
-    input.type = 'checkbox';
-    row.classList.add('toggle');
-  } else if (field.type === 'textarea') {
+  if (field.type === 'textarea') {
     input = document.createElement('textarea');
     input.rows = 2;
   } else if (field.type === 'number') {
     input = document.createElement('input');
     input.type = 'number';
-    input.step = '0.5';
-    input.min = '0';
-    input.max = '24';
+    input.step = String(field.step ?? 1);
+    input.min = String(field.min ?? 0);
+    if (field.max !== undefined) input.max = String(field.max);
   } else if (field.type === 'scale') {
     input = document.createElement('select');
     const blank = document.createElement('option');
     blank.value = '';
     blank.textContent = '—';
     input.appendChild(blank);
-    for (let i = 1; i <= 5; i++) {
+    for (let i = 1; i <= (field.max ?? 5); i++) {
       const opt = document.createElement('option');
       opt.value = String(i);
       opt.textContent = String(i);
+      input.appendChild(opt);
+    }
+  } else if (field.type === 'select') {
+    input = document.createElement('select');
+    const blank = document.createElement('option');
+    blank.value = '';
+    blank.textContent = '—';
+    input.appendChild(blank);
+    for (const optionValue of field.options) {
+      const opt = document.createElement('option');
+      opt.value = optionValue;
+      opt.textContent = optionValue;
       input.appendChild(opt);
     }
   } else {
@@ -214,9 +240,7 @@ function resetForm(personKey) {
   for (const group of person.groups) {
     for (const field of group.fields) {
       const input = document.getElementById(`field-${field.id}`);
-      if (!input) continue;
-      if (field.type === 'bool') input.checked = false;
-      else input.value = '';
+      if (input) input.value = '';
     }
   }
 }
@@ -230,11 +254,7 @@ function populateForm(personKey, data) {
       if (!input) continue;
       const raw = data[headerKey(field.header)];
       if (raw === undefined || raw === null || raw === '') continue;
-      if (field.type === 'bool') {
-        input.checked = raw === true || raw === 'TRUE' || raw === 'true';
-      } else {
-        input.value = raw;
-      }
+      input.value = raw;
     }
   }
 }
@@ -247,7 +267,9 @@ function collectFormData(personKey) {
       const input = document.getElementById(`field-${field.id}`);
       if (!input) continue;
       const key = headerKey(field.header);
-      data[key] = field.type === 'bool' ? input.checked : input.value;
+      const raw = input.value;
+      const numeric = field.type === 'number' || field.type === 'scale';
+      data[key] = numeric && raw !== '' ? Number(raw) : raw;
     }
   }
   return data;
@@ -326,10 +348,14 @@ function saveToken() {
 
 function init() {
   els.dateInput.value = todayStr();
+  updateDayOfWeek();
   renderPersonTabs();
   renderForm(currentPerson);
 
-  els.dateInput.addEventListener('change', loadEntry);
+  els.dateInput.addEventListener('change', () => {
+    updateDayOfWeek();
+    loadEntry();
+  });
   els.saveBtn.addEventListener('click', saveEntry);
   els.tokenSaveBtn.addEventListener('click', saveToken);
   els.tokenInput.addEventListener('keydown', (e) => {

@@ -37,6 +37,13 @@ header h1 {
   margin: 0;
 }
 
+.day-of-week {
+  font-size: 0.95rem;
+  font-weight: 600;
+  opacity: 0.9;
+  white-space: nowrap;
+}
+
 header input[type="date"] {
   border: none;
   border-radius: 8px;
@@ -146,17 +153,6 @@ main {
   border-radius: 8px;
   width: 100%;
   font-family: inherit;
-}
-
-.field.toggle {
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.field.toggle input[type="checkbox"] {
-  width: 1.4rem;
-  height: 1.4rem;
 }
 
 footer {
