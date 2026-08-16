@@ -155,6 +155,45 @@ main {
   font-family: inherit;
 }
 
+.quick-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.quick-buttons.presets {
+  margin-top: 0.4rem;
+}
+
+.quick-btn {
+  flex: 1 1 18%;
+  min-width: 2.6rem;
+  padding: 0.55rem 0.3rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--text);
+}
+
+.quick-btn.color-scale {
+  background: var(--btn-color);
+  color: white;
+  border-color: transparent;
+}
+
+.quick-btn.active {
+  outline: 3px solid var(--teal-dark);
+  outline-offset: -3px;
+}
+
+.quick-btn.active:not(.color-scale) {
+  background: var(--teal);
+  color: white;
+  border-color: var(--teal);
+}
+
 footer {
   position: fixed;
   bottom: 0;

@@ -8,41 +8,50 @@
 //   text / textarea — free text
 //   select           — dropdown from `options`
 //   scale            — dropdown 1..`max` (default 5), for severity/intensity scores
-//   number           — free numeric entry (dosage amounts, hours), `min`/`max`/`step` optional
+//   number           — free numeric entry, `min`/`max`/`step` optional; `presets`
+//                       adds quick-set buttons that fill in the number field
+//   buttons          — single-select row of tap targets from `options`;
+//                       `colorScale: true` colors numeric options green->red
 const PEOPLE = {
   me: {
     label: 'Paul',
     groups: [
       { title: null, fields: [
         { id: 'stressTriggers', header: ['Stress Triggers'], type: 'textarea', label: 'Stress Triggers' },
-        { id: 'despairLevel', header: ['Despair Level'], type: 'scale', max: 5, label: 'Despair Level' },
-        { id: 'sleepScore', header: ['Sleep Score'], type: 'scale', max: 5, label: 'Sleep Score' },
+        { id: 'despairLevel', header: ['Despair Level'], type: 'buttons', options: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], colorScale: true, label: 'Despair Level' },
+        { id: 'sleepScore', header: ['Sleep Score'], type: 'number', min: 1, max: 100, step: 1, label: 'Sleep Score' },
       ] },
       { title: 'Triggers', fields: [
-        { id: 'triggerCaffeine', header: ['Triggers', 'Caffeine'], type: 'scale', max: 10, label: 'Caffeine' },
-        { id: 'triggerAlcohol', header: ['Triggers', 'Alcohol'], type: 'scale', max: 10, label: 'Alcohol' },
-        { id: 'triggerDehydration', header: ['Triggers', 'Dehydration'], type: 'scale', max: 10, label: 'Dehydration' },
+        { id: 'triggerCaffeine', header: ['Triggers', 'Caffeine'], type: 'number', min: 0, max: 600, step: 1, label: 'Caffeine' },
+        { id: 'triggerAlcohol', header: ['Triggers', 'Alcohol'], type: 'buttons', options: [1, 2, 3, 4, 5], label: 'Alcohol' },
+        { id: 'triggerDehydration', header: ['Triggers', 'Dehydration'], type: 'buttons', options: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], label: 'Dehydration' },
         { id: 'triggerOther', header: ['Triggers', 'Other'], type: 'text', label: 'Other' },
       ] },
       { title: 'Medication', fields: [
-        { id: 'medBupropion', header: ['Medication', 'Bupropion'], type: 'number', label: 'Bupropion (dose)' },
-        { id: 'medMirtazapine', header: ['Medication', 'Mirtazapine'], type: 'number', label: 'Mirtazapine (dose)' },
-        { id: 'medPropranolol', header: ['Medication', 'Propranolol'], type: 'number', label: 'Propranolol (dose)' },
+        { id: 'medBupropion', header: ['Medication', 'Bupropion'], type: 'number', presets: [150], label: 'Bupropion (dose)' },
+        { id: 'medMirtazapine', header: ['Medication', 'Mirtazapine'], type: 'number', presets: [0, 7.5, 15], label: 'Mirtazapine (dose)' },
+        { id: 'medPropranolol', header: ['Medication', 'Propranolol'], type: 'number', presets: [60], label: 'Propranolol (dose)' },
       ] },
-      { title: 'Migraine Time', fields: [
-        { id: 'migraineOvernight', header: ['Migraine Time', 'Overnight'], type: 'scale', max: 10, label: 'Overnight' },
-        { id: 'migraineAM', header: ['Migraine Time', 'AM'], type: 'scale', max: 10, label: 'AM' },
-        { id: 'migrainePM', header: ['Migraine Time', 'PM'], type: 'scale', max: 10, label: 'PM' },
+      // Display label only — the `header` group ('Migraine Time') still has to
+      // match the real sheet's row-1 text. Tell me if you rename that column
+      // group in the sheet itself, so this can be kept in sync.
+      { title: 'Migraine Severity', fields: [
+        { id: 'migraineOvernight', header: ['Migraine Time', 'Overnight'], type: 'buttons', options: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], colorScale: true, label: 'Overnight' },
+        { id: 'migraineAM', header: ['Migraine Time', 'AM'], type: 'buttons', options: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], colorScale: true, label: 'AM' },
+        { id: 'migrainePM', header: ['Migraine Time', 'PM'], type: 'buttons', options: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], colorScale: true, label: 'PM' },
       ] },
+      // Assumption: each time slot picks which rescue med was taken then
+      // (not a separate dose amount) — flag if you meant one combined
+      // Imitrex/Tylenol/Ibuprofen picker for the whole day instead.
       { title: 'Medication (rescue)', fields: [
-        { id: 'rescueOvernight', header: ['Medication', 'Overnight'], type: 'number', label: 'Overnight (dose)' },
-        { id: 'rescueAM', header: ['Medication', 'AM'], type: 'number', label: 'AM (dose)' },
-        { id: 'rescuePM', header: ['Medication', 'PM'], type: 'number', label: 'PM (dose)' },
+        { id: 'rescueOvernight', header: ['Medication', 'Overnight'], type: 'buttons', options: ['Imitrex', 'Tylenol', 'Ibuprofen'], label: 'Overnight' },
+        { id: 'rescueAM', header: ['Medication', 'AM'], type: 'buttons', options: ['Imitrex', 'Tylenol', 'Ibuprofen'], label: 'AM' },
+        { id: 'rescuePM', header: ['Medication', 'PM'], type: 'buttons', options: ['Imitrex', 'Tylenol', 'Ibuprofen'], label: 'PM' },
       ] },
       { title: 'Feet Stress/Pain', fields: [
-        { id: 'feetActivity', header: ['Feet Stress/Pain', 'Activity'], type: 'text', label: 'Activity' },
-        { id: 'feetL', header: ['Feet Stress/Pain', 'L'], type: 'scale', max: 10, label: 'L' },
-        { id: 'feetR', header: ['Feet Stress/Pain', 'R'], type: 'scale', max: 10, label: 'R' },
+        { id: 'feetActivity', header: ['Feet Stress/Pain', 'Activity'], type: 'buttons', options: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], label: 'Activity' },
+        { id: 'feetL', header: ['Feet Stress/Pain', 'L'], type: 'buttons', options: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], label: 'L' },
+        { id: 'feetR', header: ['Feet Stress/Pain', 'R'], type: 'buttons', options: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], label: 'R' },
       ] },
     ],
   },
@@ -181,6 +190,53 @@ function renderForm(personKey) {
   }
 }
 
+// Green (min) -> red (max) for at-a-glance severity scanning.
+function scaleColor(value, min, max) {
+  const t = max > min ? (value - min) / (max - min) : 0;
+  const hue = 120 - 120 * t;
+  return `hsl(${hue}, 65%, 42%)`;
+}
+
+// A row of single-select tap targets sharing one value, kept in `valueEl`
+// (the field's hidden input for `buttons` fields, or its number input when
+// used as presets). Re-tapping the active option clears it.
+function buildQuickButtons(fieldId, options, colorScale, valueEl) {
+  const group = document.createElement('div');
+  group.className = 'quick-buttons';
+  group.dataset.fieldId = fieldId;
+  const numeric = options.every((o) => !isNaN(Number(o)));
+  const min = numeric ? Math.min(...options.map(Number)) : 0;
+  const max = numeric ? Math.max(...options.map(Number)) : 0;
+  options.forEach((optionValue) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'quick-btn';
+    btn.textContent = String(optionValue);
+    btn.dataset.value = String(optionValue);
+    if (colorScale && numeric) {
+      btn.style.setProperty('--btn-color', scaleColor(Number(optionValue), min, max));
+      btn.classList.add('color-scale');
+    }
+    btn.addEventListener('click', () => {
+      const turningOff = btn.classList.contains('active');
+      valueEl.value = turningOff ? '' : String(optionValue);
+      group.querySelectorAll('.quick-btn').forEach((b) => b.classList.remove('active'));
+      if (!turningOff) btn.classList.add('active');
+    });
+    group.appendChild(btn);
+  });
+  return group;
+}
+
+function syncQuickButtonsActive(fieldId, value) {
+  const group = document.querySelector(`.quick-buttons[data-field-id="${fieldId}"]`);
+  if (!group) return;
+  const strValue = String(value ?? '');
+  group.querySelectorAll('.quick-btn').forEach((b) => {
+    b.classList.toggle('active', strValue !== '' && b.dataset.value === strValue);
+  });
+}
+
 function renderField(field) {
   const row = document.createElement('label');
   row.className = `field field-${field.type}`;
@@ -190,6 +246,16 @@ function renderField(field) {
   labelText.className = 'field-label';
   labelText.textContent = field.label;
   row.appendChild(labelText);
+
+  if (field.type === 'buttons') {
+    const hidden = document.createElement('input');
+    hidden.type = 'hidden';
+    hidden.id = `field-${field.id}`;
+    hidden.dataset.fieldId = field.id;
+    row.appendChild(hidden);
+    row.appendChild(buildQuickButtons(field.id, field.options, field.colorScale, hidden));
+    return row;
+  }
 
   let input;
   if (field.type === 'textarea') {
@@ -232,7 +298,18 @@ function renderField(field) {
   input.id = `field-${field.id}`;
   input.dataset.fieldId = field.id;
   row.appendChild(input);
+
+  if (field.type === 'number' && field.presets?.length) {
+    row.appendChild(buildQuickButtons(`${field.id}-presets`, field.presets, false, input));
+  }
+
   return row;
+}
+
+function isNumericField(field) {
+  if (field.type === 'number' || field.type === 'scale') return true;
+  if (field.type === 'buttons') return field.options.every((o) => !isNaN(Number(o)));
+  return false;
 }
 
 function resetForm(personKey) {
@@ -241,6 +318,7 @@ function resetForm(personKey) {
     for (const field of group.fields) {
       const input = document.getElementById(`field-${field.id}`);
       if (input) input.value = '';
+      if (field.type === 'buttons') syncQuickButtonsActive(field.id, '');
     }
   }
 }
@@ -255,6 +333,7 @@ function populateForm(personKey, data) {
       const raw = data[headerKey(field.header)];
       if (raw === undefined || raw === null || raw === '') continue;
       input.value = raw;
+      if (field.type === 'buttons') syncQuickButtonsActive(field.id, raw);
     }
   }
 }
@@ -268,8 +347,7 @@ function collectFormData(personKey) {
       if (!input) continue;
       const key = headerKey(field.header);
       const raw = input.value;
-      const numeric = field.type === 'number' || field.type === 'scale';
-      data[key] = numeric && raw !== '' ? Number(raw) : raw;
+      data[key] = isNumericField(field) && raw !== '' ? Number(raw) : raw;
     }
   }
   return data;
