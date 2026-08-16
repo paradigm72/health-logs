@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Health Log</title>
+  <meta name="theme-color" content="#0d9488">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Health Log</h1>
+    <input type="date" id="dateInput">
+  </header>
+
+  <div id="tokenPanel" class="token-panel" hidden>
+    <p>Paste the one-time access token to connect this app to your sheets.</p>
+    <input type="text" id="tokenInput" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Access token">
+    <button type="button" id="tokenSaveBtn">Save token</button>
+  </div>
+
+  <nav id="personTabs" class="tabs"></nav>
+
+  <main id="formContainer"></main>
+
+  <footer>
+    <p id="status" role="status"></p>
+    <button type="button" id="saveBtn">Save</button>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
