@@ -60,8 +60,8 @@ const PEOPLE = {
         { id: 'schoolResults', header: ['School Results'], type: 'buttons', options: ['Attended', 'Partial', 'Missed', 'N/A'], label: 'School Results' },
         { id: 'otherTrials', header: ['Other Trials'], type: 'text', label: 'Other Trials' },
         { id: 'anxietySpikeReason', header: ['Anxiety Spike Reason'], type: 'textarea', label: 'Anxiety Spike Reason' },
-        { id: 'anxiety', header: ['Anxiety'], type: 'buttons', options: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], label: 'Anxiety' },
-        { id: 'moodHappiness', header: ['Mood/Happiness'], type: 'buttons', options: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], label: 'Mood/Happiness' },
+        { id: 'anxiety', header: ['Anxiety'], type: 'buttons', options: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], colorScale: true, label: 'Anxiety' },
+        { id: 'moodHappiness', header: ['Mood/Happiness'], type: 'buttons', options: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], colorScale: true, label: 'Mood/Happiness' },
         { id: 'priorSleep', header: ['Prior Sleep'], type: 'number', min: 1, max: 100, step: 1, label: 'Prior Sleep' },
       ] },
       { title: 'Medication', fields: [
@@ -166,12 +166,14 @@ function renderPersonTabs() {
   }
 }
 
+const GROUP_TINT_COUNT = 8;
+
 function renderForm(personKey) {
   const person = PEOPLE[personKey];
   els.formContainer.innerHTML = '';
-  for (const group of person.groups) {
+  person.groups.forEach((group, index) => {
     const wrapper = document.createElement(group.title ? 'details' : 'div');
-    wrapper.className = 'group';
+    wrapper.className = `group group-tint-${index % GROUP_TINT_COUNT}`;
     if (group.title) {
       wrapper.open = true;
       const summary = document.createElement('summary');
@@ -185,14 +187,16 @@ function renderForm(personKey) {
     }
     wrapper.appendChild(grid);
     els.formContainer.appendChild(wrapper);
-  }
+  });
 }
 
-// Green (min) -> red (max) for at-a-glance severity scanning.
+// Green (min) -> red (max) for at-a-glance severity scanning. Kept pale
+// (low saturation, high lightness) so it reads as a faded tint, not a
+// bold traffic light.
 function scaleColor(value, min, max) {
   const t = max > min ? (value - min) / (max - min) : 0;
   const hue = 120 - 120 * t;
-  return `hsl(${hue}, 65%, 42%)`;
+  return `hsl(${hue}, 45%, 78%)`;
 }
 
 // A row of single-select tap targets sharing one value, kept in `valueEl`

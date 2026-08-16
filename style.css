@@ -120,6 +120,17 @@ main {
   padding: 0.75rem 1rem;
 }
 
+/* Very light per-section tints, cycling in group order, just to help the
+   eye tell sections apart while scrolling through a long form. */
+.group-tint-0 { background: hsl(174, 45%, 95%); }
+.group-tint-1 { background: hsl(210, 60%, 96%); }
+.group-tint-2 { background: hsl(45, 70%, 95%); }
+.group-tint-3 { background: hsl(340, 60%, 96%); }
+.group-tint-4 { background: hsl(265, 50%, 96%); }
+.group-tint-5 { background: hsl(140, 45%, 95%); }
+.group-tint-6 { background: hsl(25, 70%, 95%); }
+.group-tint-7 { background: hsl(190, 55%, 95%); }
+
 .group summary {
   font-weight: 600;
   padding: 0.25rem 0;
@@ -179,7 +190,7 @@ main {
 
 .quick-btn.color-scale {
   background: var(--btn-color);
-  color: white;
+  color: var(--text);
   border-color: transparent;
 }
 
