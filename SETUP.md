@@ -13,7 +13,7 @@ Each target sheet needs two header rows:
 
 1. Go to [script.google.com](https://script.google.com) → New project.
 2. Delete the default code, paste in the full contents of `apps-script/Code.gs`.
-3. Fill in `SHEET_IDS.me` and `SHEET_IDS.daughter` — the long ID in each spreadsheet's URL (`https://docs.google.com/spreadsheets/d/<THIS PART>/edit`).
+3. Fill in `SHEET_IDS.me` and `SHEET_IDS.daughter` — the long ID in each spreadsheet's URL (`https://docs.google.com/spreadsheets/d/<THIS PART>/edit`). The app's person-picker buttons show each spreadsheet's own **title** (via Google Drive, not any header cell), fetched at load time — rename the file if you want a different label; nothing needs to change in the code.
 4. Project Settings (gear icon) → Script Properties → **Add script property**: name `SECRET`, value a random token, e.g. generate one with:
    ```bash
    openssl rand -hex 16

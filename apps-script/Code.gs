@@ -92,8 +92,19 @@ function buildHeaderMap_(sheet) {
 
 function doGet(e) {
   try {
-    const { person, date, token } = e.parameter;
+    const { action, person, date, token } = e.parameter;
     if (!checkToken_(token)) return jsonResponse_({ error: 'Unauthorized' });
+
+    if (action === 'people') {
+      // Display names live only here (the spreadsheet's own title), never
+      // in the public frontend code — see app.js's loadPersonLabels().
+      const people = {};
+      for (const key in SHEET_IDS) {
+        people[key] = SpreadsheetApp.openById(SHEET_IDS[key]).getName();
+      }
+      return jsonResponse_({ people });
+    }
+
     const sheet = getSheet_(person);
     const headerMap = buildHeaderMap_(sheet);
     const row = findRowForDate_(sheet, headerMap, date);

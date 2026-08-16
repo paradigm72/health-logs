@@ -19,10 +19,38 @@ body {
   padding-bottom: 5rem;
 }
 
+.loading-bar {
+  position: fixed;
+  top: env(safe-area-inset-top);
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 20;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.loading-bar::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -30%;
+  width: 30%;
+  background: white;
+  animation: loading-sweep 1s ease-in-out infinite;
+}
+
+@keyframes loading-sweep {
+  0% { left: -30%; }
+  100% { left: 100%; }
+}
+
 header {
   background: var(--teal);
   color: white;
   padding: 1rem;
+  padding-top: calc(1rem + env(safe-area-inset-top));
   display: flex;
   align-items: center;
   justify-content: space-between;

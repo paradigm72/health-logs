@@ -1,8 +1,8 @@
-// TODO (future): this config — names, conditions, medication names/doses —
-// is static and public (this repo has no private-hosting path on a free
-// GitHub account). Eventually fetch it from the Apps Script backend at
-// load time instead, so specifics live only in the private script project,
-// not in the public JS bundle. Left static for now until that's built.
+// Display names (`label` below) are placeholders, overwritten at load time
+// from each spreadsheet's own title — see loadPersonLabels(). Conditions
+// and medication names/doses are still static and public (this repo has
+// no private-hosting path on a free GitHub account); same future move
+// could apply to those too if that level of exposure is later worth it.
 //
 // Field `header` arrays describe the literal sheet header path, e.g.
 // ['Headache', 'AM'] for a grouped column, or ['Other Notes'] for an
@@ -18,7 +18,7 @@
 //                       `colorScale: true` colors numeric options green->red
 const PEOPLE = {
   me: {
-    label: 'Paul',
+    label: 'Me',
     groups: [
       { title: null, fields: [
         { id: 'stressTriggers', header: ['Stress Triggers'], type: 'textarea', label: 'Stress Triggers' },
@@ -57,14 +57,14 @@ const PEOPLE = {
     ],
   },
   daughter: {
-    label: 'Eve',
+    label: 'Daughter',
     groups: [
       { title: null, fields: [
         { id: 'schoolResults', header: ['School Results'], type: 'buttons', options: ['Attended', 'Partial', 'Missed', 'N/A'], label: 'School Results' },
         { id: 'otherTrials', header: ['Other Trials'], type: 'text', label: 'Other Trials' },
         { id: 'anxietySpikeReason', header: ['Anxiety Spike Reason'], type: 'textarea', label: 'Anxiety Spike Reason' },
         { id: 'anxiety', header: ['Anxiety'], type: 'buttons', options: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], colorScale: true, label: 'Anxiety' },
-        { id: 'moodHappiness', header: ['Mood/ Happiness'], type: 'buttons', options: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], colorScale: true, label: 'Mood/Happiness' },
+        { id: 'moodHappiness', header: ['Mood/ Happiness'], type: 'buttons', options: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], colorScale: true, colorScaleReverse: true, label: 'Mood/Happiness' },
         { id: 'priorSleep', header: ['Prior Sleep'], type: 'number', min: 1, max: 100, step: 1, label: 'Prior Sleep' },
       ] },
       { title: 'Medication', fields: [
@@ -96,6 +96,7 @@ const PEOPLE = {
 
 const TOKEN_KEY = 'healthLogToken';
 const PERSON_KEY = 'healthLogLastPerson';
+const PERSON_LABELS_CACHE_KEY = 'healthLogPersonLabels';
 
 const els = {
   personTabs: document.getElementById('personTabs'),
@@ -107,12 +108,26 @@ const els = {
   tokenInput: document.getElementById('tokenInput'),
   tokenSaveBtn: document.getElementById('tokenSaveBtn'),
   dayOfWeek: document.getElementById('dayOfWeek'),
+  loadingBar: document.getElementById('loadingBar'),
 };
 
 let currentPerson = localStorage.getItem(PERSON_KEY) || 'me';
 
 function headerKey(headerArr) {
   return headerArr.map((s) => s.trim()).join('|');
+}
+
+// Counter, not a flag, so overlapping requests (e.g. person labels loading
+// alongside today's entry) don't have one finishing early and hiding the
+// bar out from under another still in flight.
+let activeRequests = 0;
+function beginLoading() {
+  activeRequests++;
+  els.loadingBar.hidden = false;
+}
+function endLoading() {
+  activeRequests = Math.max(0, activeRequests - 1);
+  if (activeRequests === 0) els.loadingBar.hidden = true;
 }
 
 function getToken() {
@@ -169,6 +184,45 @@ function renderPersonTabs() {
   }
 }
 
+function applyPersonLabels(labels) {
+  for (const key in labels) {
+    if (PEOPLE[key]) PEOPLE[key].label = labels[key];
+  }
+  renderPersonTabs();
+}
+
+// Real names live only in each spreadsheet's own title, fetched here
+// instead of being hardcoded in this public file. Cached for an instant
+// first render, then refreshed from the backend in the background.
+async function loadPersonLabels() {
+  const cached = localStorage.getItem(PERSON_LABELS_CACHE_KEY);
+  if (cached) {
+    try {
+      applyPersonLabels(JSON.parse(cached));
+    } catch {
+      // ignore malformed cache
+    }
+  }
+
+  const token = getToken();
+  if (!token) return;
+  beginLoading();
+  try {
+    const url = new URL(APPS_SCRIPT_URL);
+    url.searchParams.set('action', 'people');
+    url.searchParams.set('token', token);
+    const res = await fetch(url.toString());
+    const result = await res.json();
+    if (!res.ok || result.error || !result.people) return; // keep cached/default labels
+    localStorage.setItem(PERSON_LABELS_CACHE_KEY, JSON.stringify(result.people));
+    applyPersonLabels(result.people);
+  } catch {
+    // Non-fatal — cached or generic labels are still usable.
+  } finally {
+    endLoading();
+  }
+}
+
 const GROUP_TINT_COUNT = 8;
 
 function renderForm(personKey) {
@@ -193,11 +247,14 @@ function renderForm(personKey) {
   });
 }
 
-// Green (min) -> red (max) for at-a-glance severity scanning. Kept pale
-// (low saturation, high lightness) so it reads as a faded tint, not a
+// Green -> red for at-a-glance scanning: green at `min`/red at `max` by
+// default (severity scores, where higher is worse), or reversed (green at
+// `max`/red at `min`) for scores where higher is better, e.g. mood. Kept
+// pale (low saturation, high lightness) so it reads as a faded tint, not a
 // bold traffic light.
-function scaleColor(value, min, max) {
-  const t = max > min ? (value - min) / (max - min) : 0;
+function scaleColor(value, min, max, reverse) {
+  let t = max > min ? (value - min) / (max - min) : 0;
+  if (reverse) t = 1 - t;
   const hue = 120 - 120 * t;
   return `hsl(${hue}, 45%, 78%)`;
 }
@@ -205,7 +262,7 @@ function scaleColor(value, min, max) {
 // A row of single-select tap targets sharing one value, kept in `valueEl`
 // (the field's hidden input for `buttons` fields, or its number input when
 // used as presets). Re-tapping the active option clears it.
-function buildQuickButtons(fieldId, options, colorScale, valueEl) {
+function buildQuickButtons(fieldId, options, colorScale, valueEl, colorScaleReverse) {
   const group = document.createElement('div');
   group.className = 'quick-buttons';
   group.dataset.fieldId = fieldId;
@@ -219,7 +276,7 @@ function buildQuickButtons(fieldId, options, colorScale, valueEl) {
     btn.textContent = String(optionValue);
     btn.dataset.value = String(optionValue);
     if (colorScale && numeric) {
-      btn.style.setProperty('--btn-color', scaleColor(Number(optionValue), min, max));
+      btn.style.setProperty('--btn-color', scaleColor(Number(optionValue), min, max, colorScaleReverse));
       btn.classList.add('color-scale');
     }
     btn.addEventListener('click', () => {
@@ -258,7 +315,7 @@ function renderField(field) {
     hidden.id = `field-${field.id}`;
     hidden.dataset.fieldId = field.id;
     row.appendChild(hidden);
-    row.appendChild(buildQuickButtons(field.id, field.options, field.colorScale, hidden));
+    row.appendChild(buildQuickButtons(field.id, field.options, field.colorScale, hidden, field.colorScaleReverse));
     return row;
   }
 
@@ -346,6 +403,7 @@ async function loadEntry() {
     return;
   }
   setStatus('Loading…');
+  beginLoading();
   try {
     const url = new URL(APPS_SCRIPT_URL);
     url.searchParams.set('person', currentPerson);
@@ -363,6 +421,8 @@ async function loadEntry() {
     }
   } catch (err) {
     setStatus(`Couldn't load: ${err.message}`, true);
+  } finally {
+    endLoading();
   }
 }
 
@@ -374,6 +434,7 @@ async function saveEntry() {
   }
   els.saveBtn.disabled = true;
   setStatus('Saving…');
+  beginLoading();
   try {
     const payload = {
       person: currentPerson,
@@ -393,6 +454,7 @@ async function saveEntry() {
     setStatus(`Couldn't save: ${err.message}`, true);
   } finally {
     els.saveBtn.disabled = false;
+    endLoading();
   }
 }
 
@@ -402,6 +464,7 @@ function saveToken() {
   localStorage.setItem(TOKEN_KEY, value);
   els.tokenInput.value = '';
   hideTokenPanel();
+  loadPersonLabels();
   loadEntry();
 }
 
@@ -422,6 +485,7 @@ function init() {
   });
 
   if (hasToken()) {
+    loadPersonLabels();
     loadEntry();
   } else {
     showTokenPanel();
