@@ -6,8 +6,6 @@
 // here too (and confirm against the real sheet before relying on this).
 // Field types:
 //   text / textarea — free text
-//   select           — dropdown from `options`
-//   scale            — dropdown 1..`max` (default 5), for severity/intensity scores
 //   number           — free numeric entry, `min`/`max`/`step` optional; `presets`
 //                       adds quick-set buttons that fill in the number field
 //   buttons          — single-select row of tap targets from `options`;
@@ -59,32 +57,32 @@ const PEOPLE = {
     label: 'Eve',
     groups: [
       { title: null, fields: [
-        { id: 'schoolResults', header: ['School Results'], type: 'select', options: ['Attended', 'Partial', 'Missed', 'N/A'], label: 'School Results' },
+        { id: 'schoolResults', header: ['School Results'], type: 'buttons', options: ['Attended', 'Partial', 'Missed', 'N/A'], label: 'School Results' },
         { id: 'otherTrials', header: ['Other Trials'], type: 'text', label: 'Other Trials' },
         { id: 'anxietySpikeReason', header: ['Anxiety Spike Reason'], type: 'textarea', label: 'Anxiety Spike Reason' },
-        { id: 'anxiety', header: ['Anxiety'], type: 'scale', max: 5, label: 'Anxiety' },
-        { id: 'moodHappiness', header: ['Mood/Happiness'], type: 'scale', max: 5, label: 'Mood/Happiness' },
-        { id: 'priorSleep', header: ['Prior Sleep'], type: 'number', min: 0, max: 24, step: 0.5, label: 'Prior Sleep (hours)' },
+        { id: 'anxiety', header: ['Anxiety'], type: 'buttons', options: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], label: 'Anxiety' },
+        { id: 'moodHappiness', header: ['Mood/Happiness'], type: 'buttons', options: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], label: 'Mood/Happiness' },
+        { id: 'priorSleep', header: ['Prior Sleep'], type: 'number', min: 1, max: 100, step: 1, label: 'Prior Sleep' },
       ] },
       { title: 'Medication', fields: [
         { id: 'caffeine', header: ['Medication', 'Caffeine'], type: 'number', label: 'Caffeine (dose)' },
-        { id: 'bupropion', header: ['Medication', 'Bupropion'], type: 'number', label: 'Bupropion (dose)' },
-        { id: 'fluoxetine', header: ['Medication', 'Fluoxetine'], type: 'number', label: 'Fluoxetine (dose)' },
-        { id: 'metformin', header: ['Medication', 'Metformin'], type: 'number', label: 'Metformin (dose)' },
+        { id: 'bupropion', header: ['Medication', 'Bupropion'], type: 'number', presets: [150], label: 'Bupropion (dose)' },
+        { id: 'fluoxetine', header: ['Medication', 'Fluoxetine'], type: 'number', presets: [30], label: 'Fluoxetine (dose)' },
+        { id: 'metformin', header: ['Medication', 'Metformin'], type: 'number', presets: [1000], label: 'Metformin (dose)' },
       ] },
       { title: 'Headache', fields: [
-        { id: 'headacheAM', header: ['Headache', 'AM'], type: 'scale', max: 10, label: 'AM' },
-        { id: 'headacheMidday', header: ['Headache', 'Midday'], type: 'scale', max: 10, label: 'Midday' },
-        { id: 'headacheLate', header: ['Headache', 'Late'], type: 'scale', max: 10, label: 'Late' },
+        { id: 'headacheAM', header: ['Headache', 'AM'], type: 'buttons', options: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], label: 'AM' },
+        { id: 'headacheMidday', header: ['Headache', 'Midday'], type: 'buttons', options: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], label: 'Midday' },
+        { id: 'headacheLate', header: ['Headache', 'Late'], type: 'buttons', options: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], label: 'Late' },
       ] },
       { title: 'Stomachache', fields: [
-        { id: 'stomachAM', header: ['Stomachache', 'AM'], type: 'scale', max: 10, label: 'AM' },
-        { id: 'stomachMidday', header: ['Stomachache', 'Midday'], type: 'scale', max: 10, label: 'Midday' },
-        { id: 'stomachLate', header: ['Stomachache', 'Late'], type: 'scale', max: 10, label: 'Late' },
+        { id: 'stomachAM', header: ['Stomachache', 'AM'], type: 'buttons', options: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], label: 'AM' },
+        { id: 'stomachMidday', header: ['Stomachache', 'Midday'], type: 'buttons', options: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], label: 'Midday' },
+        { id: 'stomachLate', header: ['Stomachache', 'Late'], type: 'buttons', options: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], label: 'Late' },
       ] },
       { title: 'Uterine', fields: [
-        { id: 'uterineL', header: ['Uterine', 'L'], type: 'scale', max: 10, label: 'L' },
-        { id: 'uterineR', header: ['Uterine', 'R'], type: 'scale', max: 10, label: 'R' },
+        { id: 'uterineL', header: ['Uterine', 'L'], type: 'buttons', options: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], label: 'L' },
+        { id: 'uterineR', header: ['Uterine', 'R'], type: 'buttons', options: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], label: 'R' },
       ] },
       { title: null, fields: [
         { id: 'otherNotes', header: ['Other Notes'], type: 'textarea', label: 'Other Notes' },
@@ -267,30 +265,6 @@ function renderField(field) {
     input.step = String(field.step ?? 1);
     input.min = String(field.min ?? 0);
     if (field.max !== undefined) input.max = String(field.max);
-  } else if (field.type === 'scale') {
-    input = document.createElement('select');
-    const blank = document.createElement('option');
-    blank.value = '';
-    blank.textContent = '—';
-    input.appendChild(blank);
-    for (let i = 1; i <= (field.max ?? 5); i++) {
-      const opt = document.createElement('option');
-      opt.value = String(i);
-      opt.textContent = String(i);
-      input.appendChild(opt);
-    }
-  } else if (field.type === 'select') {
-    input = document.createElement('select');
-    const blank = document.createElement('option');
-    blank.value = '';
-    blank.textContent = '—';
-    input.appendChild(blank);
-    for (const optionValue of field.options) {
-      const opt = document.createElement('option');
-      opt.value = optionValue;
-      opt.textContent = optionValue;
-      input.appendChild(opt);
-    }
   } else {
     input = document.createElement('input');
     input.type = 'text';
@@ -307,7 +281,7 @@ function renderField(field) {
 }
 
 function isNumericField(field) {
-  if (field.type === 'number' || field.type === 'scale') return true;
+  if (field.type === 'number') return true;
   if (field.type === 'buttons') return field.options.every((o) => !isNaN(Number(o)));
   return false;
 }
