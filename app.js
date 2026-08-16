@@ -28,15 +28,12 @@ const PEOPLE = {
       { title: 'Medication', fields: [
         { id: 'medBupropion', header: ['Medication', 'Bupropion'], type: 'number', presets: [150], label: 'Bupropion (dose)' },
         { id: 'medMirtazapine', header: ['Medication', 'Mirtazapine'], type: 'number', presets: [0, 7.5, 15], label: 'Mirtazapine (dose)' },
-        { id: 'medPropranolol', header: ['Medication', 'Propranolol'], type: 'number', presets: [60], label: 'Propranolol (dose)' },
+        { id: 'medPropranolol', header: ['Medication', 'Propanolol'], type: 'number', presets: [60], label: 'Propranolol (dose)' },
       ] },
-      // Display label only — the `header` group ('Migraine Time') still has to
-      // match the real sheet's row-1 text. Tell me if you rename that column
-      // group in the sheet itself, so this can be kept in sync.
       { title: 'Migraine Severity', fields: [
-        { id: 'migraineOvernight', header: ['Migraine Time', 'Overnight'], type: 'buttons', options: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], colorScale: true, label: 'Overnight' },
-        { id: 'migraineAM', header: ['Migraine Time', 'AM'], type: 'buttons', options: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], colorScale: true, label: 'AM' },
-        { id: 'migrainePM', header: ['Migraine Time', 'PM'], type: 'buttons', options: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], colorScale: true, label: 'PM' },
+        { id: 'migraineOvernight', header: ['Migraine Severity', 'Overnight'], type: 'buttons', options: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], colorScale: true, label: 'Overnight' },
+        { id: 'migraineAM', header: ['Migraine Severity', 'AM'], type: 'buttons', options: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], colorScale: true, label: 'AM' },
+        { id: 'migrainePM', header: ['Migraine Severity', 'PM'], type: 'buttons', options: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], colorScale: true, label: 'PM' },
       ] },
       // Assumption: each time slot picks which rescue med was taken then
       // (not a separate dose amount) — flag if you meant one combined
@@ -61,7 +58,7 @@ const PEOPLE = {
         { id: 'otherTrials', header: ['Other Trials'], type: 'text', label: 'Other Trials' },
         { id: 'anxietySpikeReason', header: ['Anxiety Spike Reason'], type: 'textarea', label: 'Anxiety Spike Reason' },
         { id: 'anxiety', header: ['Anxiety'], type: 'buttons', options: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], colorScale: true, label: 'Anxiety' },
-        { id: 'moodHappiness', header: ['Mood/Happiness'], type: 'buttons', options: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], colorScale: true, label: 'Mood/Happiness' },
+        { id: 'moodHappiness', header: ['Mood/ Happiness'], type: 'buttons', options: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], colorScale: true, label: 'Mood/Happiness' },
         { id: 'priorSleep', header: ['Prior Sleep'], type: 'number', min: 1, max: 100, step: 1, label: 'Prior Sleep' },
       ] },
       { title: 'Medication', fields: [

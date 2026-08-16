@@ -10,12 +10,14 @@
 //   4. Deploy -> New deployment -> Web app. Execute as: Me. Who has access: Anyone.
 //   5. Copy the deployment URL into config.js in the PWA.
 //
-// Each target sheet is expected to have TWO header rows: row 1 holds a
-// merged "group" label for clustered columns (e.g. "Medication" spanning
-// several sub-columns), left blank for ungrouped columns; row 2 holds the
-// specific column label (e.g. "Bupropion", "AM", "Date"). Column identity
-// for reads/writes is "Group|Sub" (or just "Sub" when there's no group) —
-// this matches the `header` arrays defined per field in app.js.
+// Each target sheet has TWO header rows. Row 1 holds a merged "group"
+// label spanning several sub-columns (e.g. "Medication" over Bupropion/
+// Mirtazapine/Propanolol); row 2 holds each sub-column's own label. A
+// column with no group just has its label in whichever row it happens to
+// sit in — row 2 for some (Date, Caffeine), row 1 for others (Despair
+// Level, School Results) — buildHeaderMap_ checks both. Column identity
+// for reads/writes is "Group|Sub" (or just the label when there's no
+// group), matching the `header` arrays defined per field in app.js.
 
 const SHEET_IDS = {
   me: 'PASTE_YOUR_SPREADSHEET_ID_HERE',
@@ -55,8 +57,13 @@ function buildHeaderMap_(sheet) {
   const groupRow = sheet.getRange(HEADER_ROW_GROUP, 1, 1, lastCol).getValues()[0];
   const subRow = sheet.getRange(HEADER_ROW_SUB, 1, 1, lastCol).getValues()[0];
 
-  const colToGroup = {}; // 1-based column index -> group label
+  // Column -> group label, but only for columns actually spanned by a
+  // multi-column horizontal merge in row 1 (a true group header). A
+  // single-column (possibly vertically-merged) row-1 label doesn't count —
+  // that's handled as a solo column below instead.
+  const colToGroup = {};
   sheet.getRange(HEADER_ROW_GROUP, 1, 1, lastCol).getMergedRanges().forEach((range) => {
+    if (range.getNumColumns() < 2) return;
     const label = String(range.getValue() || '').trim();
     if (!label) return;
     const startCol = range.getColumn();
@@ -69,12 +76,16 @@ function buildHeaderMap_(sheet) {
   for (let i = 0; i < lastCol; i++) {
     const colIndex1 = i + 1;
     const subCell = String(subRow[i] || '').trim();
-    if (!subCell) continue;
-    // Fall back to the raw row-1 cell for a group header that isn't merged
-    // (e.g. a one-column-wide group), in case that ever occurs.
-    const group = colToGroup[colIndex1] || String(groupRow[i] || '').trim();
-    const key = group ? `${group}|${subCell}` : subCell;
-    map[key] = colIndex1;
+    const group = colToGroup[colIndex1];
+    if (subCell) {
+      // Row 2 holds this column's own label; row 1 (if any) is its group.
+      map[group ? `${group}|${subCell}` : subCell] = colIndex1;
+    } else if (!group) {
+      // No row-2 label and not part of a column group: row 1's text is
+      // this column's whole label (e.g. "Despair Level", "School Results").
+      const soloLabel = String(groupRow[i] || '').trim();
+      if (soloLabel) map[soloLabel] = colIndex1;
+    }
   }
   return map;
 }
