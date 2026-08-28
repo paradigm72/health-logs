@@ -41,13 +41,12 @@ const PEOPLE = {
         { id: 'migraineAM', header: ['Migraine Severity', 'AM'], type: 'buttons', options: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], colorScale: true, label: 'AM' },
         { id: 'migrainePM', header: ['Migraine Severity', 'PM'], type: 'buttons', options: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], colorScale: true, label: 'PM' },
       ] },
-      // Assumption: each time slot picks which rescue med was taken then
-      // (not a separate dose amount) — flag if you meant one combined
-      // Immitrex/Tylenol/Ibuprofen picker for the whole day instead.
+      // Each time slot allows multiple meds taken then (e.g. Immitrex +
+      // Tylenol), stored as a comma-joined list in that one sheet cell.
       { title: 'Medication (rescue)', fields: [
-        { id: 'rescueOvernight', header: ['Medication', 'Overnight'], type: 'buttons', options: ['Immitrex', 'Tylenol', 'Ibuprofen'], label: 'Overnight' },
-        { id: 'rescueAM', header: ['Medication', 'AM'], type: 'buttons', options: ['Immitrex', 'Tylenol', 'Ibuprofen'], label: 'AM' },
-        { id: 'rescuePM', header: ['Medication', 'PM'], type: 'buttons', options: ['Immitrex', 'Tylenol', 'Ibuprofen'], label: 'PM' },
+        { id: 'rescueOvernight', header: ['Medication', 'Overnight'], type: 'buttons', options: ['Immitrex', 'Tylenol', 'Ibuprofen'], multiSelect: true, label: 'Overnight' },
+        { id: 'rescueAM', header: ['Medication', 'AM'], type: 'buttons', options: ['Immitrex', 'Tylenol', 'Ibuprofen'], multiSelect: true, label: 'AM' },
+        { id: 'rescuePM', header: ['Medication', 'PM'], type: 'buttons', options: ['Immitrex', 'Tylenol', 'Ibuprofen'], multiSelect: true, label: 'PM' },
       ] },
       { title: 'Feet Stress/Pain', fields: [
         { id: 'feetActivity', header: ['Feet Stress/Pain', 'Activity'], type: 'buttons', options: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], label: 'Activity' },
@@ -262,13 +261,17 @@ function scaleColor(value, min, max, reverse) {
 // A row of single-select tap targets sharing one value, kept in `valueEl`
 // (the field's hidden input for `buttons` fields, or its number input when
 // used as presets). Re-tapping the active option clears it.
-function buildQuickButtons(fieldId, options, colorScale, valueEl, colorScaleReverse) {
+// `multiSelect` stores selections as a comma-joined string in `valueEl`
+// (still one sheet cell, e.g. "Tylenol, Ibuprofen") instead of clearing
+// every other button when one is tapped.
+function buildQuickButtons(fieldId, options, colorScale, valueEl, colorScaleReverse, multiSelect) {
   const group = document.createElement('div');
   group.className = 'quick-buttons';
   group.dataset.fieldId = fieldId;
   const numeric = options.every((o) => !isNaN(Number(o)));
   const min = numeric ? Math.min(...options.map(Number)) : 0;
   const max = numeric ? Math.max(...options.map(Number)) : 0;
+  const buttons = [];
   options.forEach((optionValue) => {
     const btn = document.createElement('button');
     btn.type = 'button';
@@ -280,22 +283,30 @@ function buildQuickButtons(fieldId, options, colorScale, valueEl, colorScaleReve
       btn.classList.add('color-scale');
     }
     btn.addEventListener('click', () => {
-      const turningOff = btn.classList.contains('active');
-      valueEl.value = turningOff ? '' : String(optionValue);
-      group.querySelectorAll('.quick-btn').forEach((b) => b.classList.remove('active'));
-      if (!turningOff) btn.classList.add('active');
+      if (multiSelect) {
+        btn.classList.toggle('active');
+        valueEl.value = buttons.filter((b) => b.classList.contains('active')).map((b) => b.dataset.value).join(', ');
+      } else {
+        const turningOff = btn.classList.contains('active');
+        valueEl.value = turningOff ? '' : String(optionValue);
+        buttons.forEach((b) => b.classList.remove('active'));
+        if (!turningOff) btn.classList.add('active');
+      }
     });
     group.appendChild(btn);
+    buttons.push(btn);
   });
   return group;
 }
 
+// Works for both single- and multi-select fields: a plain value like "8"
+// splits into one token same as a comma-joined multi-select value would.
 function syncQuickButtonsActive(fieldId, value) {
   const group = document.querySelector(`.quick-buttons[data-field-id="${fieldId}"]`);
   if (!group) return;
-  const strValue = String(value ?? '');
+  const selected = String(value ?? '').split(',').map((s) => s.trim()).filter(Boolean);
   group.querySelectorAll('.quick-btn').forEach((b) => {
-    b.classList.toggle('active', strValue !== '' && b.dataset.value === strValue);
+    b.classList.toggle('active', selected.includes(b.dataset.value));
   });
 }
 
@@ -315,7 +326,7 @@ function renderField(field) {
     hidden.id = `field-${field.id}`;
     hidden.dataset.fieldId = field.id;
     row.appendChild(hidden);
-    row.appendChild(buildQuickButtons(field.id, field.options, field.colorScale, hidden, field.colorScaleReverse));
+    row.appendChild(buildQuickButtons(field.id, field.options, field.colorScale, hidden, field.colorScaleReverse, field.multiSelect));
     return row;
   }
 
