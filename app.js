@@ -65,6 +65,12 @@ const PEOPLE = {
         { id: 'anxiety', header: ['Anxiety'], type: 'buttons', options: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], colorScale: true, label: 'Anxiety' },
         { id: 'moodHappiness', header: ['Mood/ Happiness'], type: 'buttons', options: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], colorScale: true, colorScaleReverse: true, label: 'Mood/Happiness' },
         { id: 'priorSleep', header: ['Prior Sleep'], type: 'number', min: 1, max: 100, step: 1, label: 'Prior Sleep' },
+        // NOT YET a real column in the sheet -- add "Starting Body Battery"
+        // and "Ending Body Battery" as headers there (either header row,
+        // same as Despair Level etc.) or entries here will be silently
+        // dropped on save (Code.gs skips unknown header keys).
+        { id: 'bodyBatteryStart', header: ['Starting Body Battery'], type: 'number', min: 0, max: 100, step: 1, label: 'Starting Body Battery' },
+        { id: 'bodyBatteryEnd', header: ['Ending Body Battery'], type: 'number', min: 0, max: 100, step: 1, label: 'Ending Body Battery' },
       ] },
       { title: 'Medication', fields: [
         { id: 'caffeine', header: ['Medication', 'Caffeine'], type: 'number', label: 'Caffeine (dose)' },
@@ -263,6 +269,65 @@ function renderForm(personKey) {
     wrapper.appendChild(grid);
     els.formContainer.appendChild(wrapper);
   });
+  bbSparkUpdate = renderBodyBatterySparkline();
+}
+
+// Set by renderBodyBatterySparkline() whenever the Body Battery fields
+// exist in the current form (Eve's only); null otherwise. resetForm/
+// populateForm call this after programmatically changing those inputs'
+// values, since that doesn't fire an 'input' event on its own.
+let bbSparkUpdate = null;
+
+// A tiny two-point line between the day's starting and ending Body
+// Battery, colored by whether it rose or fell. Not a generic field type --
+// just a small widget inserted after the two number inputs it reads from.
+function renderBodyBatterySparkline() {
+  const startInput = document.getElementById('field-bodyBatteryStart');
+  const endInput = document.getElementById('field-bodyBatteryEnd');
+  if (!startInput || !endInput) return null;
+
+  const wrapper = document.createElement('div');
+  wrapper.className = 'field body-battery-spark';
+  wrapper.innerHTML = `
+    <span class="field-label">Trend</span>
+    <svg viewBox="0 0 60 24" width="60" height="24" aria-hidden="true">
+      <line class="bb-line" x1="4" y1="12" x2="56" y2="12" stroke-width="2.5" stroke-linecap="round" fill="none" />
+      <circle class="bb-dot-start" cx="4" cy="12" r="2.5" />
+      <circle class="bb-dot-end" cx="56" cy="12" r="2.5" />
+    </svg>
+  `;
+  endInput.closest('.field').after(wrapper);
+
+  const line = wrapper.querySelector('.bb-line');
+  const startDot = wrapper.querySelector('.bb-dot-start');
+  const endDot = wrapper.querySelector('.bb-dot-end');
+  const yFor = (v) => 22 - (Math.max(0, Math.min(100, v)) / 100) * 20; // 0-100 -> y 22..2
+
+  const update = () => {
+    const s = parseFloat(startInput.value);
+    const e = parseFloat(endInput.value);
+    if (isNaN(s) || isNaN(e)) {
+      line.setAttribute('y1', 12);
+      line.setAttribute('y2', 12);
+      startDot.setAttribute('cy', 12);
+      endDot.setAttribute('cy', 12);
+      line.style.stroke = startDot.style.fill = endDot.style.fill = 'var(--muted)';
+      return;
+    }
+    const y1 = yFor(s);
+    const y2 = yFor(e);
+    line.setAttribute('y1', y1.toFixed(1));
+    line.setAttribute('y2', y2.toFixed(1));
+    startDot.setAttribute('cy', y1.toFixed(1));
+    endDot.setAttribute('cy', y2.toFixed(1));
+    const color = e > s ? 'var(--success)' : e < s ? 'var(--error)' : 'var(--muted)';
+    line.style.stroke = startDot.style.fill = endDot.style.fill = color;
+  };
+
+  startInput.addEventListener('input', update);
+  endInput.addEventListener('input', update);
+  update();
+  return update;
 }
 
 // Green -> red for at-a-glance scanning: green at `min`/red at `max` by
@@ -396,6 +461,7 @@ function resetForm(personKey) {
       if (field.type === 'number' && field.presets?.length) syncQuickButtonsActive(`${field.id}-presets`, '');
     }
   }
+  bbSparkUpdate?.();
 }
 
 function populateForm(personKey, data) {
@@ -412,6 +478,7 @@ function populateForm(personKey, data) {
       if (field.type === 'number' && field.presets?.length) syncQuickButtonsActive(`${field.id}-presets`, raw);
     }
   }
+  bbSparkUpdate?.();
 }
 
 function collectFormData(personKey) {
