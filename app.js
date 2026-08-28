@@ -116,17 +116,36 @@ function headerKey(headerArr) {
   return headerArr.map((s) => s.trim()).join('|');
 }
 
+// Blocks every tap/keystroke while a request is in flight, so a load that
+// resolves after the user has already started typing can never clobber
+// what they entered -- simpler and more robust than trying to detect
+// "has this field been touched since the load started".
+function setFormInteractive(enabled) {
+  els.formContainer.querySelectorAll('input, textarea, button').forEach((el) => {
+    el.disabled = !enabled;
+  });
+  els.saveBtn.disabled = !enabled;
+  els.dateInput.disabled = !enabled;
+  els.personTabs.querySelectorAll('button').forEach((b) => {
+    b.disabled = !enabled;
+  });
+}
+
 // Counter, not a flag, so overlapping requests (e.g. person labels loading
 // alongside today's entry) don't have one finishing early and hiding the
-// bar out from under another still in flight.
+// bar/re-enabling the form out from under another still in flight.
 let activeRequests = 0;
 function beginLoading() {
   activeRequests++;
   els.loadingBar.hidden = false;
+  setFormInteractive(false);
 }
 function endLoading() {
   activeRequests = Math.max(0, activeRequests - 1);
-  if (activeRequests === 0) els.loadingBar.hidden = true;
+  if (activeRequests === 0) {
+    els.loadingBar.hidden = true;
+    setFormInteractive(true);
+  }
 }
 
 function getToken() {
@@ -451,7 +470,6 @@ async function saveEntry() {
     showTokenPanel();
     return;
   }
-  els.saveBtn.disabled = true;
   setStatus('Saving…');
   beginLoading();
   try {
@@ -472,7 +490,6 @@ async function saveEntry() {
   } catch (err) {
     setStatus(`Couldn't save: ${err.message}`, true);
   } finally {
-    els.saveBtn.disabled = false;
     endLoading();
   }
 }

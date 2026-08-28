@@ -11,6 +11,14 @@
 
 * { box-sizing: border-box; }
 
+/* Blocked while a request is in flight -- see setFormInteractive() in app.js. */
+button:disabled,
+input:disabled,
+textarea:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 body {
   margin: 0;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
