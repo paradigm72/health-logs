@@ -43,11 +43,11 @@ const PEOPLE = {
       ] },
       // Assumption: each time slot picks which rescue med was taken then
       // (not a separate dose amount) — flag if you meant one combined
-      // Imitrex/Tylenol/Ibuprofen picker for the whole day instead.
+      // Immitrex/Tylenol/Ibuprofen picker for the whole day instead.
       { title: 'Medication (rescue)', fields: [
-        { id: 'rescueOvernight', header: ['Medication', 'Overnight'], type: 'buttons', options: ['Imitrex', 'Tylenol', 'Ibuprofen'], label: 'Overnight' },
-        { id: 'rescueAM', header: ['Medication', 'AM'], type: 'buttons', options: ['Imitrex', 'Tylenol', 'Ibuprofen'], label: 'AM' },
-        { id: 'rescuePM', header: ['Medication', 'PM'], type: 'buttons', options: ['Imitrex', 'Tylenol', 'Ibuprofen'], label: 'PM' },
+        { id: 'rescueOvernight', header: ['Medication', 'Overnight'], type: 'buttons', options: ['Immitrex', 'Tylenol', 'Ibuprofen'], label: 'Overnight' },
+        { id: 'rescueAM', header: ['Medication', 'AM'], type: 'buttons', options: ['Immitrex', 'Tylenol', 'Ibuprofen'], label: 'AM' },
+        { id: 'rescuePM', header: ['Medication', 'PM'], type: 'buttons', options: ['Immitrex', 'Tylenol', 'Ibuprofen'], label: 'PM' },
       ] },
       { title: 'Feet Stress/Pain', fields: [
         { id: 'feetActivity', header: ['Feet Stress/Pain', 'Activity'], type: 'buttons', options: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], label: 'Activity' },
