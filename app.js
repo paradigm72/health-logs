@@ -1,8 +1,9 @@
 // Display names (`label` below) are placeholders, overwritten at load time
 // from each spreadsheet's own title — see loadPersonLabels(). Conditions
-// and medication names/doses are still static and public (this repo has
-// no private-hosting path on a free GitHub account); same future move
-// could apply to those too if that level of exposure is later worth it.
+// are still static and public (this repo has no private-hosting path on a
+// free GitHub account). Paul's medication names are also obscured now
+// (see the Medication group below) -- Eve's are not yet, if that's worth
+// doing later too.
 //
 // Field `header` arrays describe the literal sheet header path, e.g.
 // ['Headache', 'AM'] for a grouped column, or ['Other Notes'] for an
@@ -31,10 +32,16 @@ const PEOPLE = {
         { id: 'triggerDehydration', header: ['Triggers', 'Dehydration'], type: 'buttons', options: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], label: 'Dehydration' },
         { id: 'triggerOther', header: ['Triggers', 'Other'], type: 'text', label: 'Other' },
       ] },
+      // Names deliberately generic (#1-#4), not the real drug names --
+      // the sheet's own column headers under "Medication" must read
+      // "#1".."#4" too (exact-text match), so nothing more specific than
+      // a number ever appears in this public file. Dose presets are the
+      // only cue for which is which.
       { title: 'Medication', fields: [
-        { id: 'medBupropion', header: ['Medication', 'Bupropion'], type: 'number', presets: [150], label: 'Bupropion (dose)' },
-        { id: 'medMirtazapine', header: ['Medication', 'Mirtazapine'], type: 'number', presets: [0, 7.5, 15], label: 'Mirtazapine (dose)' },
-        { id: 'medPropranolol', header: ['Medication', 'Propanolol'], type: 'number', presets: [60], label: 'Propranolol (dose)' },
+        { id: 'med1', header: ['Medication', '#1'], type: 'number', presets: [150], label: '#1 (dose)' },
+        { id: 'med2', header: ['Medication', '#2'], type: 'number', presets: [12.5, 25, 37.5, 50], label: '#2 (dose)' },
+        { id: 'med3', header: ['Medication', '#3'], type: 'number', presets: [0, 7.5, 15], label: '#3 (dose)' },
+        { id: 'med4', header: ['Medication', '#4'], type: 'number', presets: [60], label: '#4 (dose)' },
       ] },
       { title: 'Migraine Severity', fields: [
         { id: 'migraineOvernight', header: ['Migraine Severity', 'Overnight'], type: 'buttons', options: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], colorScale: true, label: 'Overnight' },
