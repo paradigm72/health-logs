@@ -602,7 +602,26 @@ function init() {
   }
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
+    navigator.serviceWorker.register('sw.js').then((reg) => {
+      // Don't wait on the browser's own (often lazy, especially for an
+      // iOS home-screen app that's rarely fully reloaded) update schedule
+      // -- actively check every time the app is opened or foregrounded.
+      reg.update();
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') reg.update();
+      });
+    }).catch(() => {});
+
+    // skipWaiting()+clients.claim() in sw.js mean a found update takes
+    // over almost immediately, but the page already loaded is still
+    // running the old JS/DOM until it reloads. Do that once automatically
+    // instead of leaving the user to notice nothing changed and force-quit.
+    let reloadedForUpdate = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (reloadedForUpdate) return;
+      reloadedForUpdate = true;
+      window.location.reload();
+    });
   }
 }
 
